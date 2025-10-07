@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Amazon Comparator</title>
+   <style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+       }
+      
+       body {
+           background-color: #f5f6fa;
+           color: #2c3e50;
+           line-height: 1.6;
+       }
+      
+       .container {
+           max-width: 1400px;
+           margin: 0 auto;
+           background-color: white;
+           border-radius: 12px;
+           box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+           overflow: hidden;
+       }
+      
+       .header {
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           color: white;
+           padding: 25px 30px;
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+       }
+      
+       .title {
+           font-size: 32px;
+           font-weight: 700;
+           letter-spacing: -0.5px;
+       }
+      
+       .operator-info {
+           display: flex;
+           gap: 25px;
+           font-size: 14px;
+           opacity: 0.9;
+       }
+      
+       .logout-btn {
+           background: rgba(255, 255, 255, 0.2);
+           color: white;
+           border: 1px solid rgba(255, 255, 255, 0.3);
+           padding: 10px 20px;
+           border-radius: 25px;
+           cursor: pointer;
+           font-weight: 600;
+           transition: all 0.3s ease;
+           backdrop-filter: blur(10px);
+       }
+      
+       .logout-btn:hover {
+           background: rgba(255, 255, 255, 0.3);
+           transform: translateY(-2px);
+       }
+      
+       .dropdowns-container {
+           display: grid;
+           grid-template-columns: repeat(4, 1fr);
+           gap: 20px;
+           padding: 30px;
+           background: #f8f9fa;
+           border-bottom: 1px solid #e9ecef;
+       }
+      
+       .dropdown-group {
+           display: flex;
+           flex-direction: column;
+       }
+      
+       .dropdown-group label {
+           margin-bottom: 8px;
+           font-weight: 600;
+           color: #495057;
+           font-size: 14px;
+       }
+      
+       .dropdown {
+           padding: 12px 15px;
+           border: 2px solid #e9ecef;
+           border-radius: 8px;
+           background-color: white;
+           font-size: 14px;
+           transition: all 0.3s ease;
+           cursor: pointer;
+       }
+      
+       .dropdown:focus {
+           outline: none;
+           border-color: #667eea;
+           box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+       }
+      
+       .button-container {
+           padding: 0 30px 20px 30px;
+           background: #f8f9fa;
+           display: flex;
+           align-items: center;
+           gap: 15px;
+       }
+      
+       .load-btn {
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           color: white;
+           border: none;
+           padding: 12px 30px;
+           border-radius: 8px;
+           cursor: pointer;
+           font-weight: 600;
+           font-size: 14px;
+           transition: all 0.3s ease;
+       }
+      
+       .load-btn:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+       }
+      
+       .debug-btn {
+           background: #6c757d;
+           color: white;
+           border: none;
+           padding: 12px 20px;
+           border-radius: 8px;
+           cursor: pointer;
+           font-weight: 600;
+           font-size: 14px;
+           transition: all 0.3s ease;
+       }
+      
+       .debug-btn:hover {
+           background: #5a6268;
+           transform: translateY(-2px);
+       }
+      
+       .view-btn {
+           background: #28a745;
+           color: white;
+           border: none;
+           padding: 12px 20px;
+           border-radius: 8px;
+           cursor: pointer;
+           font-weight: 600;
+           font-size: 14px;
+           transition: all 0.3s ease;
+       }
+      
+       .view-btn:hover {
+           background: #218838;
+           transform: translateY(-2px);
+       }
+      
+       .loading {
+           display: none;
+           text-align: center;
+           padding: 20px;
+           color: #667eea;
+       }
+      
+       .spinner {
+           border: 3px solid #f3f3f3;
+           border-top: 3px solid #667eea;
+           border-radius: 50%;
+           width: 40px;
+           height: 40px;
+           animation: spin 1s linear infinite;
+           margin: 0 auto 10px;
+       }
+      
+       @keyframes spin {
+           0% { transform: rotate(0deg); }
+           100% { transform: rotate(360deg); }
+       }
+      
+       .main-content {
+           display: grid;
+           grid-template-columns: 1fr 1fr;
+           gap: 0;
+           min-height: 600px;
+       }
+      
+       .section {
+           padding: 30px;
+           border-right: 1px solid #e9ecef;
+           display: flex;
+           flex-direction: column;
+       }
+      
+       .section:last-child {
+           border-right: none;
+       }
+      
+       .section h3 {
+           margin-bottom: 20px;
+           color: #2c3e50;
+           font-size: 20px;
+           font-weight: 600;
+           border-bottom: 2px solid #667eea;
+           padding-bottom: 10px;
+       }
+      
+       .url-display {
+           background: #f8f9fa;
+           border: 1px solid #e9ecef;
+           border-radius: 8px;
+           padding: 15px;
+           margin-bottom: 20px;
+           word-break: break-all;
+           font-size: 14px;
+           min-height: 60px;
+           display: flex;
+           align-items: center;
+       }
+      
+       .preview-container {
+           flex: 1;
+           border: 2px dashed #e9ecef;
+           border-radius: 8px;
+           background-color: white;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           justify-content: center;
+           text-align: center;
+           padding: 40px 20px;
+       }
+      
+       .preview-placeholder {
+           color: #6c757d;
+       }
+      
+       .preview-placeholder h4 {
+           color: #2c3e50;
+           margin-bottom: 15px;
+           font-size: 18px;
+       }
+      
+       .webpage-info {
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           color: white;
+           border-radius: 8px;
+           padding: 25px;
+           margin-top: 20px;
+       }
+      
+       .webpage-info h4 {
+           margin-bottom: 15px;
+           font-size: 18px;
+           display: flex;
+           align-items: center;
+           gap: 10px;
+       }
+      
+       .webpage-details {
+           display: grid;
+           grid-template-columns: 1fr 1fr;
+           gap: 15px;
+           font-size: 14px;
+       }
+      
+       .detail-item {
+           display: flex;
+           justify-content: space-between;
+           padding: 8px 0;
+           border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+       }
+      
+       .detail-label {
+           font-weight: 600;
+           opacity: 0.9;
+       }
+      
+       .detail-value {
+           opacity: 1;
+       }
+      
+       .url-actions {
+           display: flex;
+           gap: 15px;
+           margin-top: 20px;
+           justify-content: center;
+           flex-wrap: wrap;
+       }
+      
+       .rhs-buttons {
+           display: flex;
+           gap: 15px;
+           margin-bottom: 25px;
+       }
+      
+       .action-btn {
+           padding: 12px 25px;
+           border: none;
+           border-radius: 8px;
+           cursor: pointer;
+           font-weight: 600;
+           font-size: 14px;
+           transition: all 0.3s ease;
+       }
+      
+       .compare-btn {
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           color: white;
+       }
+      
+       .compare-btn:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+       }
+      
+       .add-btn {
+           background: #28a745;
+           color: white;
+       }
+      
+       .add-btn:hover {
+           background: #218838;
+           transform: translateY(-2px);
+       }
+      
+       .submit-btn {
+           background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+           color: white;
+           border: none;
+           padding: 16px 30px;
+           border-radius: 8px;
+           cursor: pointer;
+           font-weight: 600;
+           font-size: 16px;
+           transition: all 0.3s ease;
+           margin-top: auto;
+           width: 100%;
+       }
+      
+       .submit-btn:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+       }
+      
+       .error-message {
+           background: #ffe6e6;
+           color: #d63031;
+           padding: 15px 20px;
+           border-radius: 8px;
+           margin: 20px 30px;
+           border-left: 4px solid #d63031;
+           display: none;
+       }
+      
+       .success-message {
+           background: #d4edda;
+           color: #155724;
+           padding: 15px 20px;
+           border-radius: 8px;
+           margin: 20px 30px;
+           border-left: 4px solid #28a745;
+           display: none;
+       }
+      
+       /* Modal styles for Scraper Clean */
+       .modal {
+           display: none;
+           position: fixed;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background-color: rgba(0, 0, 0, 0.9);
+           z-index: 1000;
+           overflow: auto;
+       }
+      
+       .modal-content {
+           background-color: white;
+           margin: 2% auto;
+           padding: 0;
+           width: 95%;
+           max-width: 1200px;
+           border-radius: 12px;
+           box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+           max-height: 90vh;
+           overflow: auto;
+       }
+      
+       .close-modal {
+           position: absolute;
+           top: 20px;
+           right: 30px;
+           color: white;
+           font-size: 40px;
+           font-weight: bold;
+           cursor: pointer;
+           z-index: 1001;
+           transition: color 0.3s ease;
+       }
+      
+       .close-modal:hover {
+           color: #ff6b6b;
+       }
+      
+       /* Responsive Design */
+       @media (max-width: 1024px) {
+           .main-content {
+               grid-template-columns: 1fr;
+           }
+          
+           .section {
+               border-right: none;
+               border-bottom: 1px solid #e9ecef;
+           }
+          
+           .dropdowns-container {
+               grid-template-columns: repeat(2, 1fr);
+           }
+       }
+      
+       @media (max-width: 768px) {
+           .dropdowns-container {
+               grid-template-columns: 1fr;
+           }
+          
+           .header {
+               flex-direction: column;
+               gap: 15px;
+               text-align: center;
+           }
+          
+           .operator-info {
+               flex-direction: column;
+               gap: 10px;
+           }
+          
+           .button-container {
+               flex-direction: column;
+               align-items: stretch;
+           }
+          
+           .url-actions {
+               flex-direction: column;
+           }
+          
+           .webpage-details {
+               grid-template-columns: 1fr;
+           }
+       }
+       
+       .icon {
+           display: inline-block;
+           margin-right: 5px;
+           font-weight: normal;
+       }
+   </style>
+</head>
+<body>
+   <div class="container">
+       <!-- Header -->
+       <div class="header">
+           <div>
+               <div class="title">Amazon Comparator</div>
+               <div class="operator-info">
+                   <span id="operatorEmail">operator@amazon.com</span>
+                   <span>Role: Reviewer</span>
+                   <span>Seller ID: <span id="sellerId">XYZ12345</span></span>
+               </div>
+           </div>
+           <button class="logout-btn" onclick="handleLogout()">Logout</button>
+       </div>
+      
+       <!-- Messages -->
+       <div class="error-message" id="errorMessage"></div>
+       <div class="success-message" id="successMessage"></div>
+      
+       <!-- Dropdown Filters -->
+       <div class="dropdowns-container">
+           <div class="dropdown-group">
+               <label for="category">Category</label>
+               <select id="category" class="dropdown" onchange="onCategoryChange()">
+                   <option value="">Select Category</option>
+                   <option value="Clothing">Clothing</option>
+                   <option value="Electronics">Electronics</option>
+                   <option value="Home">Home & Kitchen</option>
+               </select>
+           </div>
+          
+           <div class="dropdown-group">
+               <label for="gender">Gender</label>
+               <select id="gender" class="dropdown" onchange="onGenderChange()">
+                   <option value="">Select Gender</option>
+                   <option value="Men">Men</option>
+                   <option value="Women">Women</option>
+                   <option value="Boys">Boys</option>
+                   <option value="Girls">Girls</option>
+                   <option value="Unisex">Unisex</option>
+               </select>
+           </div>
+          
+           <div class="dropdown-group">
+               <label for="age-group">Age Group</label>
+               <select id="age-group" class="dropdown" onchange="onAgeGroupChange()">
+                   <option value="">Select Age Group</option>
+                   <option value="Adults">Adults</option>
+                   <option value="Kids">Kids</option>
+                   <option value="Infants">Infants</option>
+               </select>
+           </div>
+          
+           <div class="dropdown-group">
+               <label for="subcategory">Subcategory</label>
+               <select id="subcategory" class="dropdown">
+                   <option value="">Select Subcategory</option>
+               </select>
+           </div>
+       </div>
+      
+       <!-- Action Buttons -->
+       <div class="button-container">
+           <button class="load-btn" onclick="loadURL()">Load URL</button>
+           <button class="debug-btn" onclick="debugSheet()">Debug Sheet</button>
+           <button class="view-btn" onclick="viewWebpage()" style="display: none;" id="viewWebpageBtn">View Webpage</button>
+       </div>
+      
+       <div class="loading" id="loadingIndicator">
+           <div class="spinner"></div>
+           <p>Loading data from Google Sheets...</p>
+       </div>
+      
+       <!-- Main Content - LHS & RHS -->
+       <div class="main-content">
+           <!-- Left Side - URL & Preview -->
+           <div class="section">
+               <h3>URL & Webpage Preview</h3>
+               <div class="url-display" id="urlDisplay">
+                   <span style="color: #6c757d;">Select options and click "Load URL" to display the Amazon product URL</span>
+               </div>
+              
+               <div class="preview-container" id="previewContainer">
+                   <div class="preview-placeholder" id="previewPlaceholder">
+                       <h4>Webpage Preview</h4>
+                       <p>Load a URL to view webpage options</p>
+                       <div style="font-size: 12px; color: #888; margin-top: 15px;">
+                           <p>For security reasons, websites cannot be embedded directly.</p>
+                           <p>Use the "View Webpage" button to open in a new window.</p>
+                       </div>
+                   </div>
+                  
+                   <div id="loadedPreview" style="display: none; text-align: center; width: 100%;">
+                       <div class="webpage-info">
+                           <h4>Webpage Ready to View</h4>
+                           <p>The URL has been loaded successfully. Click the buttons below to view the webpage.</p>
+                          
+                           <div class="url-actions">
+                               <button class="view-btn" onclick="viewWebpage()">
+                                   View Webpage in New Window
+                               </button>
+                               <button class="view-btn" onclick="openInNewTab()">
+                                   Open in New Tab
+                               </button>
+                           </div>
+                       </div>
+                      
+                       <div class="webpage-info" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); margin-top: 20px;">
+                           <h4>Selection Details</h4>
+                           <div class="webpage-details">
+                               <div class="detail-item">
+                                   <span class="detail-label">Category:</span>
+                                   <span class="detail-value" id="detailCategory">-</span>
+                               </div>
+                               <div class="detail-item">
+                                   <span class="detail-label">Gender:</span>
+                                   <span class="detail-value" id="detailGender">-</span>
+                               </div>
+                               <div class="detail-item">
+                                   <span class="detail-label">Age Group:</span>
+                                   <span class="detail-value" id="detailAgeGroup">-</span>
+                               </div>
+                               <div class="detail-item">
+                                   <span class="detail-label">Subcategory:</span>
+                                   <span class="detail-value" id="detailSubcategory">-</span>
+                               </div>
+                           </div>
+                       </div>
+                   </div>
+               </div>
+           </div>
+          
+           <!-- Right Side - Product Listing -->
+           <div class="section">
+               <h3>Product Listing</h3>
+               <div class="rhs-buttons">
+                   <button class="action-btn compare-btn" onclick="openScraperClean()">
+                       Compare Listing
+                   </button>
+                   <button class="action-btn add-btn" onclick="addNewListing()">
+                       Add New Listing
+                   </button>
+               </div>
+              
+               <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #6c757d; padding: 40px 20px;">
+                   <div style="font-size: 64px; margin-bottom: 20px;">📊</div>
+                   <h4 style="color: #2c3e50; margin-bottom: 15px;">Product Comparison Tools</h4>
+                   <p style="margin-bottom: 25px; line-height: 1.6;">
+                       Use the comparison tools to analyze product listings,<br>
+                       scrape data from Amazon, and generate AI-enhanced content.
+                   </p>
+                   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 400px;">
+                       <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                           <div style="font-size: 24px; margin-bottom: 10px;">🔍</div>
+                           <strong>Data Scraping</strong>
+                           <p style="font-size: 12px; margin-top: 5px;">Extract product details automatically</p>
+                       </div>
+                       <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                           <div style="font-size: 24px; margin-bottom: 10px;">🤖</div>
+                           <strong>AI Enhancement</strong>
+                           <p style="font-size: 12px; margin-top: 5px;">Generate better titles & descriptions</p>
+                       </div>
+                       <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                           <div style="font-size: 24px; margin-bottom: 10px;">🖼️</div>
+                           <strong>Image Analysis</strong>
+                           <p style="font-size: 12px; margin-top: 5px;">Process and optimize product images</p>
+                       </div>
+                       <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                           <div style="font-size: 24px; margin-bottom: 10px;">📈</div>
+                           <strong>Analytics</strong>
+                           <p style="font-size: 12px; margin-top: 5px;">Compare performance metrics</p>
+                       </div>
+                   </div>
+               </div>
+              
+               <button class="submit-btn" onclick="submitListing()">
+                   Submit Listing
+               </button>
+           </div>
+       </div>
+   </div>
+
+   <!-- Modal for Scraper Clean -->
+   <div class="modal" id="scraperModal">
+       <span class="close-modal" onclick="closeScraperClean()">&times;</span>
+       <div class="modal-content" id="scraperContent">
+           <!-- Scraper Clean content will be loaded here -->
+       </div>
+   </div>
+
+   <script>
+       let currentURL = '';
+      
+       // Utility functions
+       function showError(message) {
+           const errorElement = document.getElementById('errorMessage');
+           errorElement.innerHTML = `Error: ${message}`;
+           errorElement.style.display = 'block';
+           document.getElementById('successMessage').style.display = 'none';
+       }
+      
+       function showSuccess(message) {
+           const successElement = document.getElementById('successMessage');
+           successElement.innerHTML = `Success: ${message}`;
+           successElement.style.display = 'block';
+           document.getElementById('errorMessage').style.display = 'none';
+       }
+      
+       function hideMessages() {
+           document.getElementById('errorMessage').style.display = 'none';
+           document.getElementById('successMessage').style.display = 'none';
+       }
+      
+       // Dropdown change handlers
+       function onCategoryChange() { updateSubcategories(); }
+       function onGenderChange() { updateSubcategories(); }
+       function onAgeGroupChange() { updateSubcategories(); }
+      
+       // Update subcategories from Google Sheets
+       function updateSubcategories() {
+           const category = document.getElementById('category').value;
+           const gender = document.getElementById('gender').value;
+           const ageGroup = document.getElementById('age-group').value;
+          
+           document.getElementById('subcategory').innerHTML = '<option value="">Select Subcategory</option>';
+          
+           if (!category || !gender || !ageGroup) return;
+          
+           document.getElementById('loadingIndicator').style.display = 'block';
+           hideMessages();
+          
+           fetch(`/api/filtered-subcategories?category=${encodeURIComponent(category)}&gender=${encodeURIComponent(gender)}&ageGroup=${encodeURIComponent(ageGroup)}`)
+               .then(response => response.json())
+               .then(result => {
+                   document.getElementById('loadingIndicator').style.display = 'none';
+                   if (result.success && result.subcategories && result.subcategories.length > 0) {
+                       result.subcategories.forEach(subcategory => {
+                           const option = document.createElement('option');
+                           option.value = subcategory;
+                           option.textContent = subcategory;
+                           document.getElementById('subcategory').appendChild(option);
+                       });
+                       showSuccess(`Loaded ${result.subcategories.length} subcategories`);
+                   } else {
+                       showError(result.error || 'No subcategories found for the selected filters');
+                   }
+               })
+               .catch(error => {
+                   document.getElementById('loadingIndicator').style.display = 'none';
+                   showError('Failed to load subcategories: ' + error.message);
+               });
+       }
+      
+       // Load URL from Google Sheets
+       function loadURL() {
+           const category = document.getElementById('category').value;
+           const gender = document.getElementById('gender').value;
+           const ageGroup = document.getElementById('age-group').value;
+           const subcategory = document.getElementById('subcategory').value;
+          
+           if (!category || !gender || !ageGroup || !subcategory) {
+               showError('Please select all filters before loading URL');
+               return;
+           }
+          
+           hideMessages();
+           document.getElementById('loadingIndicator').style.display = 'block';
+          
+           fetch(`/api/find-url?category=${encodeURIComponent(category)}&gender=${encodeURIComponent(gender)}&ageGroup=${encodeURIComponent(ageGroup)}&subcategory=${encodeURIComponent(subcategory)}`)
+               .then(response => response.json())
+               .then(result => {
+                   document.getElementById('loadingIndicator').style.display = 'none';
+                   if (result.success && result.found && result.url) {
+                       currentURL = result.url;
+                       document.getElementById('urlDisplay').innerHTML = `<strong>Loaded URL:</strong> ${result.url}`;
+                      
+                       // Show the loaded preview
+                       document.getElementById('previewPlaceholder').style.display = 'none';
+                       document.getElementById('loadedPreview').style.display = 'block';
+                       document.getElementById('viewWebpageBtn').style.display = 'inline-block';
+                      
+                       // Update details
+                       document.getElementById('detailCategory').textContent = category;
+                       document.getElementById('detailGender').textContent = gender;
+                       document.getElementById('detailAgeGroup').textContent = ageGroup;
+                       document.getElementById('detailSubcategory').textContent = subcategory;
+                      
+                       showSuccess('URL loaded successfully! Click "View Webpage" to see the product page.');
+                   } else {
+                       showError(result.error || 'No matching URL found for the selected criteria');
+                   }
+               })
+               .catch(error => {
+                   document.getElementById('loadingIndicator').style.display = 'none';
+                   showError('Failed to load URL: ' + error.message);
+               });
+       }
+      
+       // View webpage functions
+       function viewWebpage() {
+           if (!currentURL) {
+               showError('No URL loaded');
+               return;
+           }
+          
+           const width = 1200;
+           const height = 800;
+           const left = (screen.width - width) / 2;
+           const top = (screen.height - height) / 2;
+          
+           const features = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,toolbar=yes,menubar=no,location=no,directories=no,status=yes`;
+          
+           window.open(currentURL, 'webpagePreview', features);
+           showSuccess('Opening webpage in new window...');
+       }
+      
+       function openInNewTab() {
+           if (currentURL) {
+               window.open(currentURL, '_blank');
+               showSuccess('Opening webpage in new tab...');
+           }
+       }
+      
+       // Open Scraper Clean in modal
+       function openScraperClean() {
+           if (!currentURL) {
+               showError('Please load a URL first before comparing listings');
+               return;
+           }
+          
+           // Open scraper in a new tab with the current URL
+           const scraperUrl = `/scraper?url=${encodeURIComponent(currentURL)}`;
+           window.open(scraperUrl, '_blank');
+           showSuccess('Opening product comparison tool...');
+       }
+      
+       function closeScraperClean() {
+           document.getElementById('scraperModal').style.display = 'none';
+       }
+      
+       // Debug function
+       function debugSheet() {
+           document.getElementById('loadingIndicator').style.display = 'block';
+           fetch('/api/debug-sheet')
+               .then(response => response.json())
+               .then(result => {
+                   document.getElementById('loadingIndicator').style.display = 'none';
+                   if (result.success) {
+                       console.log('Sheet Debug Info:', result);
+                       alert('Check browser console for sheet structure debug information');
+                   } else {
+                       showError('Debug failed: ' + result.error);
+                   }
+               })
+               .catch(error => {
+                   document.getElementById('loadingIndicator').style.display = 'none';
+                   showError('Debug failed: ' + error.message);
+               });
+       }
+      
+       // Other functions
+       function handleLogout() {
+           if (confirm('Are you sure you want to logout?')) {
+               showSuccess('Logging out...');
+               // Add actual logout logic here
+           }
+       }
+      
+       function addNewListing() {
+           showSuccess('Add New Listing functionality would open here');
+       }
+      
+       function submitListing() {
+           const category = document.getElementById('category').value;
+           const gender = document.getElementById('gender').value;
+           const ageGroup = document.getElementById('age-group').value;
+           const subcategory = document.getElementById('subcategory').value;
+           const url = document.getElementById('urlDisplay').textContent;
+          
+           if (!category || !gender || !ageGroup || !subcategory || url.includes('Select options') || url.includes('No matching')) {
+               showError('Please load a valid URL before submitting');
+               return;
+           }
+          
+           const listingData = {
+               category: category,
+               gender: gender,
+               ageGroup: ageGroup,
+               subcategory: subcategory,
+               url: currentURL,
+               timestamp: new Date().toISOString()
+           };
+          
+           fetch('/api/submit-listing', {
+               method: 'POST',
+               headers: {
+                   'Content-Type': 'application/json',
+               },
+               body: JSON.stringify(listingData)
+           })
+           .then(response => response.json())
+           .then(result => {
+               if (result.success) {
+                   showSuccess(result.message || 'Listing submitted successfully!');
+               } else {
+                   showError('Error submitting listing: ' + result.error);
+               }
+           })
+           .catch(error => {
+               showError('Failed to submit listing: ' + error.message);
+           });
+       }
+      
+       // Initialize
+       window.addEventListener('DOMContentLoaded', function() {
+           hideMessages();
+           console.log('Amazon Comparator initialized successfully');
+          
+           // Set operator info
+           document.getElementById('operatorEmail').textContent = 'reviewer@amazoncomparator.com';
+           document.getElementById('sellerId').textContent = 'AMZ' + Math.random().toString(36).substr(2, 8).toUpperCase();
+       });
+      
+       // Close modal with ESC key
+       document.addEventListener('keydown', function(event) {
+           if (event.key === 'Escape') {
+               closeScraperClean();
+           }
+       });
+   </script>
+</body>
+</html>

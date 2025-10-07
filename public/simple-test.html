@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Google Sheet</title>
+</head>
+<body>
+    <h1>Testing Google Sheet Access</h1>
+    <button onclick="testSheet()">Test Sheet Access</button>
+    <div id="result" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc;"></div>
+
+    <script>
+        async function testSheet() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                // Test direct CSV access
+                const response = await fetch('/api/debug-sheet');
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h3>✅ Sheet Access Successful!</h3>
+                    <p><strong>Total Rows:</strong> ${data.totalRows || 'N/A'}</p>
+                    <p><strong>Headers:</strong> ${JSON.stringify(data.headers || [])}</p>
+                    <p><strong>Sample Data:</strong></p>
+                    <pre>${JSON.stringify(data.sampleData || [], null, 2)}</pre>
+                    <p><strong>Unique Values:</strong></p>
+                    <pre>${JSON.stringify(data.uniqueValues || {}, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h3>❌ Error Accessing Sheet</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
