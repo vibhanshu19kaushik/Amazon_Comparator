@@ -1,4 +1,4 @@
-#!/home/vibhanshu/amazon-comparator/venv/bin/python3
+#!/home/sashutosh/AMZ_frontend+backend/Amazon_Comparator/venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys

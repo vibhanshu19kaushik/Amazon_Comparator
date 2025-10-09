@@ -33,7 +33,7 @@ end
 # Unset irrelevant variables.
 deactivate nondestructive
 
-set -gx VIRTUAL_ENV /home/vibhanshu/amazon-comparator/venv
+set -gx VIRTUAL_ENV /home/sashutosh/AMZ_frontend+backend/Amazon_Comparator/backend/venv
 
 set -gx _OLD_VIRTUAL_PATH $PATH
 set -gx PATH "$VIRTUAL_ENV/"bin $PATH

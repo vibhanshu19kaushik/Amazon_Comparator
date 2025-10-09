@@ -38,7 +38,7 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV=/home/vibhanshu/amazon-comparator/venv
+VIRTUAL_ENV=/home/sashutosh/AMZ_frontend+backend/Amazon_Comparator/backend/venv
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"
